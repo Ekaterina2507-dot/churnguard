@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.pylint.d/
+*.egg-info/
+
+# Trained model and metrics are created automatically on first run
+artifacts/*
+!artifacts/.gitkeep
+
+# CSV downloaded automatically when datasets/raw is empty
+datasets/raw/Telco-Customer-Churn.csv
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
