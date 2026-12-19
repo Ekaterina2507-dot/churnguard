@@ -8,6 +8,7 @@ ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 MODEL_PATH = ARTIFACTS_DIR / "churn_model.joblib"
 METRICS_PATH = ARTIFACTS_DIR / "metrics.json"
 BACKGROUND_PATH = ARTIFACTS_DIR / "background_sample.csv"
+FIGURES_DIR = PROJECT_ROOT / "docs" / "figures"
 
 # --- Dataset -----------------------------------------------------------------------------------
 # A file placed in datasets/raw is used first; if the folder is empty, this IBM CSV is downloaded.
