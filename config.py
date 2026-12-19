@@ -40,6 +40,30 @@ CATEGORICAL_FEATURES = [
 ]
 FEATURE_COLUMNS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
+# Values accepted when scoring customers (the same in both dataset versions)
+_YES_NO = ("Yes", "No")
+_INTERNET_ADD_ON = ("Yes", "No", "No internet service")
+ALLOWED_CATEGORIES = {
+    "gender": ("Female", "Male"),
+    "senior_citizen": _YES_NO,  # the IBM CSV uses 0/1, unified to Yes/No during cleaning
+    "partner": _YES_NO,
+    "dependents": _YES_NO,
+    "phone_service": _YES_NO,
+    "multiple_lines": ("Yes", "No", "No phone service"),
+    "internet_service": ("DSL", "Fiber optic", "No"),
+    "online_security": _INTERNET_ADD_ON,
+    "online_backup": _INTERNET_ADD_ON,
+    "device_protection": _INTERNET_ADD_ON,
+    "tech_support": _INTERNET_ADD_ON,
+    "streaming_tv": _INTERNET_ADD_ON,
+    "streaming_movies": _INTERNET_ADD_ON,
+    "contract": ("Month-to-month", "One year", "Two year"),
+    "paperless_billing": _YES_NO,
+    "payment_method": (
+        "Electronic check", "Mailed check", "Bank transfer (automatic)", "Credit card (automatic)",
+    ),
+}
+
 # --- Modelling ---------------------------------------------------------------------------------
 RANDOM_STATE = 42
 TEST_SIZE = 0.2

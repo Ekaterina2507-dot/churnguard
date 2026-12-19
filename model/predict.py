@@ -8,6 +8,7 @@ import pandas as pd
 
 import config
 from data.clean import clean_data, get_features
+from data.validate import validate_customers
 from model.explain import top_risk_factors
 from model.train import train_and_save
 
@@ -49,8 +50,10 @@ def score_customers(raw_customers: pd.DataFrame) -> pd.DataFrame:
     """Score customers and return them sorted from the highest to the lowest churn risk.
 
     ``raw_customers`` may be in the format of either dataset version; unknown columns are
-    ignored. Raises ``ValueError`` when required columns are missing.
+    ignored. Raises ``ValueError`` with a readable message when the data is empty, required
+    columns are missing or some values are invalid.
     """
+    validate_customers(raw_customers)
     cleaned = clean_data(raw_customers)
     features = get_features(cleaned)
     model = load_model()

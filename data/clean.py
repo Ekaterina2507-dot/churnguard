@@ -42,6 +42,14 @@ def _to_binary(series: pd.Series) -> pd.Series:
     return series.astype("string").str.strip().str.lower().map(YES_NO_TO_BINARY).astype("float")
 
 
+def senior_citizen_to_yes_no(series: pd.Series) -> pd.Series:
+    """Turn 0/1 (numbers or text) into No/Yes; values that are already Yes/No stay the same."""
+    if pd.api.types.is_numeric_dtype(series):
+        return series.map(NUMBER_TO_YES_NO)
+    text_to_yes_no = {str(number): answer for number, answer in NUMBER_TO_YES_NO.items()}
+    return series.astype("string").str.strip().replace(text_to_yes_no)
+
+
 def _prepare_target(data: pd.DataFrame) -> pd.DataFrame:
     """Create the ``churn`` column (1/0) from whichever source column the dataset has."""
     if config.TARGET_COLUMN not in data.columns:
@@ -71,8 +79,8 @@ def clean_data(raw_data: pd.DataFrame) -> pd.DataFrame:
         # Customers with tenure 0 have an empty value because they have not been billed yet.
         data["total_charges"] = data["total_charges"].fillna(0.0)
 
-    if "senior_citizen" in data.columns and pd.api.types.is_numeric_dtype(data["senior_citizen"]):
-        data["senior_citizen"] = data["senior_citizen"].map(NUMBER_TO_YES_NO)
+    if "senior_citizen" in data.columns:
+        data["senior_citizen"] = senior_citizen_to_yes_no(data["senior_citizen"])
 
     data = _prepare_target(data)
     columns_to_drop = config.LEAKAGE_COLUMNS + config.IGNORED_COLUMNS

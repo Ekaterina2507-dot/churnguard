@@ -1,4 +1,6 @@
 """Streamlit web interface: upload customers, get a ranking of those likely to leave."""
+from zipfile import BadZipFile
+
 import pandas as pd
 import streamlit as st
 
@@ -10,10 +12,15 @@ DEMO_SAMPLE_SIZE = 300
 
 
 def read_uploaded_file(uploaded_file) -> pd.DataFrame:
-    """Read an uploaded CSV or Excel file into a DataFrame."""
-    if uploaded_file.name.lower().endswith(".xlsx"):
-        return pd.read_excel(uploaded_file)
-    return pd.read_csv(uploaded_file)
+    """Read an uploaded CSV or Excel file; raises ``ValueError`` if it is empty or damaged."""
+    try:
+        if uploaded_file.name.lower().endswith(".xlsx"):
+            return pd.read_excel(uploaded_file)
+        return pd.read_csv(uploaded_file)
+    except pd.errors.EmptyDataError as error:
+        raise ValueError("The file is empty.") from error
+    except (ValueError, KeyError, BadZipFile) as error:  # KeyError: a zip that is not Excel
+        raise ValueError("The file is damaged or is not a valid CSV/Excel file.") from error
 
 
 def render_sidebar() -> None:
@@ -62,15 +69,15 @@ def main() -> None:
     uploaded_file = st.file_uploader("Customer file", type=["csv", "xlsx"])
     use_demo = st.checkbox("No file? Use demo customers from the dataset")
 
-    if uploaded_file is not None:
-        customers = read_uploaded_file(uploaded_file)
-    elif use_demo:
-        customers = load_raw_data().sample(DEMO_SAMPLE_SIZE, random_state=1)
-    else:
+    if uploaded_file is None and not use_demo:
         st.info("Upload a file or tick the demo option to start.")
         return
 
     try:
+        if uploaded_file is not None:
+            customers = read_uploaded_file(uploaded_file)
+        else:
+            customers = load_raw_data().sample(DEMO_SAMPLE_SIZE, random_state=1)
         scored = score_customers(customers)
     except ValueError as error:
         st.error(f"Could not score the file: {error}")
