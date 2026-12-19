@@ -18,7 +18,8 @@ BAR_COLOR = "#2E6F95"
 
 def group_tenure(tenure_months: pd.Series) -> pd.Series:
     """Assign each tenure in months to one of the ``TENURE_LABELS`` buckets."""
-    return pd.cut(tenure_months, bins=TENURE_BINS, labels=TENURE_LABELS, include_lowest=True) # include_lowest ensures that 0 months is included in the first bin
+    # include_lowest ensures that 0 months is included in the first bin
+    return pd.cut(tenure_months, bins=TENURE_BINS, labels=TENURE_LABELS, include_lowest=True)
 
 
 def _compute_churn_rate(data: pd.DataFrame, group_column: str) -> pd.Series:
@@ -36,7 +37,7 @@ def _save_churn_bar_chart(
     # Figure is used directly instead of pyplot, so no display or global backend is needed.
     figure = Figure(figsize=(9, 5))
     axis = figure.add_subplot()
-    bars = axis.bar(rates.index.astype(str), rates.to_numpy(), color=BAR_COLOR, width=0.6) # bars are centered on x-ticks
+    bars = axis.bar(rates.index.astype(str), rates.to_numpy(), color=BAR_COLOR, width=0.6)
     axis.bar_label(bars, fmt="%.1f%%", padding=3) # show values on top of bars
     axis.margins(y=0.12)
     axis.set_title(title, fontsize=13, fontweight="bold", pad=12)
